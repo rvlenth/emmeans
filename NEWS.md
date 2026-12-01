@@ -2,7 +2,7 @@
 title: "NEWS for the emmeans package"
 ---
 
-## emmeans VERSION AFTERr 2.0.5
+## emmeans 2.0.6
   * Bug fix for `"mvt"` adjustment for two-sided equivalence tests (#598)
   
 
