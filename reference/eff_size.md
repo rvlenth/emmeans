@@ -165,7 +165,7 @@ if (require(nlme)) withAutoprint({
 #> > VarCorr(Oats.lme)
 #>             Variance     StdDev  
 #> Block =     pdLogChol(1)         
-#> (Intercept) 214.4723     14.64487
+#> (Intercept) 214.4721     14.64487
 #> Variety =   pdLogChol(1)         
 #> (Intercept) 109.6930     10.47344
 #> Residual    162.5591     12.74987

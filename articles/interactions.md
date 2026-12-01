@@ -238,7 +238,7 @@ contrast(noise.emm, "consec", simple = "each", combine = TRUE, adjust = "mvt")
 ##  L    .     S    Octel - Std   -1.000 0.312 24  -3.207  0.0562
 ##  L    .     M    Octel - Std   -2.833 0.312 24  -9.087 <0.0001
 ##  L    .     L    Octel - Std    0.167 0.312 24   0.535  0.9999
-##  R    .     S    Octel - Std    0.333 0.312 24   1.069  0.9769
+##  R    .     S    Octel - Std    0.333 0.312 24   1.069  0.9770
 ##  R    .     M    Octel - Std   -2.000 0.312 24  -6.414 <0.0001
 ##  R    .     L    Octel - Std   -1.167 0.312 24  -3.742  0.0162
 ## 

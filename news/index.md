@@ -1,6 +1,13 @@
 # Changelog
 
+## emmeans 2.0.6
+
+- Bug fix for `"mvt"` adjustment for two-sided equivalence tests
+  ([\#598](https://github.com/rvlenth/emmeans/issues/598))
+
 ## emmeans 2.0.5
+
+CRAN release: 2026-11-23
 
 - Bug fix in how an image was rendered in the “Basics” vignette.
 - Updated logo that is canonically correct
