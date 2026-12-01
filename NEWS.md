@@ -2,6 +2,10 @@
 title: "NEWS for the emmeans package"
 ---
 
+## emmeans VERSION AFTERr 2.0.5
+  * Bug fix for `"mvt"` adjustment for two-sided equivalence tests (#598)
+  
+
 ## emmeans 2.0.5
   * Bug fix in how an image was rendered in the "Basics" vignette. 
   * Updated logo that is canonically correct

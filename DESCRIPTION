@@ -46,4 +46,4 @@ License: GPL-2 | GPL-3
 Encoding: UTF-8
 Roxygen: list(old_usage = TRUE)
 VignetteBuilder: knitr
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1

@@ -695,8 +695,14 @@ summary.emmGrid <- function(object, infer, level, adjust, by,
             if (side == 0) {
                 if (delta == 0) # two-sided sig test
                     t.ratio = result[[tnm]] = (result[[1]] - null) / result$SE
-                else
+                else {
                     t.ratio = result[[tnm]] = (abs(result[[1]] - null) - delta) / result$SE
+                    if (adjust %.pin% "mvt") {   # need to adjust correlations based on signs of estimates
+                        sgn = sign(result[[1]] - null) 
+                        sgn[sgn == 0] = 1   # don't allow zero signs
+                        corrmat = sweep(sweep(corrmat, 1, sgn, "*"), 2, sgn, "*")
+                    }
+                }
             }
             else {
                 t.ratio = result[[tnm]] = (result[[1]] - null + side * delta) / result$SE
