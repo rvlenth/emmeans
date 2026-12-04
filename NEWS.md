@@ -4,6 +4,7 @@ title: "NEWS for the emmeans package"
 
 ## emmeans 2.0.6
   * Bug fix for `"mvt"` adjustment for two-sided equivalence tests (#598)
+  * Tweaks to messages when user-specified P-value of CI adjustments are overridden
   
 
 ## emmeans 2.0.5
