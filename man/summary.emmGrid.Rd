@@ -320,7 +320,7 @@ If a data frame is needed, \code{summary}, \code{confint},
     \eqn{r = k} for the means themselves. (The Scheffe adjustment is available
     for two-sided cases only.)}
   \item{\code{"sidak"}}{Makes adjustments as if the estimates were independent
-    (a conservative adjustment in many cases).}
+    (a conservative adjustment when there is positive dependence).}
   \item{\code{"bonferroni"}}{Multiplies \eqn{p} values, or divides significance
     levels by the number of estimates. This is a conservative adjustment.}
   \item{\code{"dunnettx"}}{Uses our own\emph{ad hoc} approximation to the

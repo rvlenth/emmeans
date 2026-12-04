@@ -215,7 +215,7 @@ as.data.frame.summary_emm = function(x, ...) {
 #'     \eqn{r = k} for the means themselves. (The Scheffe adjustment is available
 #'     for two-sided cases only.)}
 #'   \item{\code{"sidak"}}{Makes adjustments as if the estimates were independent
-#'     (a conservative adjustment in many cases).}
+#'     (a conservative adjustment when there is positive dependence).}
 #'   \item{\code{"bonferroni"}}{Multiplies \eqn{p} values, or divides significance
 #'     levels by the number of estimates. This is a conservative adjustment.}
 #'   \item{\code{"dunnettx"}}{Uses our own\emph{ad hoc} approximation to the
@@ -695,13 +695,19 @@ summary.emmGrid <- function(object, infer, level, adjust, by,
             if (side == 0) {
                 if (delta == 0) # two-sided sig test
                     t.ratio = result[[tnm]] = (result[[1]] - null) / result$SE
-                else {
+                else {  # 2-sided equivalence test
                     t.ratio = result[[tnm]] = (abs(result[[1]] - null) - delta) / result$SE
                     if (adjust %.pin% "mvt") {   # need to adjust correlations based on signs of estimates
                         sgn = sign(result[[1]] - null) 
                         sgn[sgn == 0] = 1   # don't allow zero signs
                         corrmat = sweep(sweep(corrmat, 1, sgn, "*"), 2, sgn, "*")
                     }
+                    if (adjust %.pin% c("dunnettx","tukey", "scheffe"))
+                        adjust = .chg.adjust(adjust, "bonferroni", 
+                            "it is not appropriate for two-sided equivalence tests", context = "P")
+                    if (adjust %.pin% "sidak")
+                        adjust = .chg.adjust("sidak", "bonferroni", "some positive dependencies may be reversed",
+                                             context = "P")
                 }
             }
             else {
@@ -1021,10 +1027,22 @@ as.data.frame.emmGrid = function(x,
 ####!!!!! TODO: Re-think whether we are handling Scheffe adjustments correctly
 ####!!!!!       if/when we shift around 'by' specs, etc.
 
-### utility for changing adjustments
-.chg.adjust = function(old, new, reason) {
-    message("Note: adjust = \"", old, "\" was changed to \"", new,
-            "\"\nbecause \"", old, "\" is ", reason)
+### utility for changing adjustments. Returns the new adjustment
+# Note: currently we have no instances with severity = "warning". But it is available
+# for the future.
+.chg.adjust = function(old, new, reason, 
+                       context = c("both", "P values", "confidence intervals"),
+                       severity = c("message", "warning")) 
+{
+    context = match.arg(context)
+    severity = match.arg(severity)
+    pfx = ifelse(context == "both", "", paste0("For ", context, ", "))
+    if(severity == "message")
+        message("Note: ", pfx, "adjust = \"", old, "\" was changed to \"", new,
+            "\"\nbecause ", reason)
+    else
+        warning(pfx, "adjust = \"", old, "\" was changed to \"", new,
+                "\"\nbecause ", reason, call. = NULL )
     new
 }
 
@@ -1054,9 +1072,9 @@ as.data.frame.emmGrid = function(x,
         stop("Adjust method '", adjust, "' is not recognized or not valid")
     adjust = adj.meths[k]
     if ((tail != 0) && (adjust %in% c("tukey", "scheffe", "dunnettx"))) # meth not approp for 1-sided
-        adjust = .chg.adjust(adjust, "sidak", "not appropriate for one-sided inferences")
+        adjust = .chg.adjust(adjust, "sidak", "it is not appropriate for one-sided inferences")
     if ((et != 3) && adjust == "tukey") # not pairwise
-        adjust = .chg.adjust(adjust, "sidak", "only appropriate for one set of pairwise comparisons")
+        adjust = .chg.adjust(adjust, "sidak", "\"tukey\" is only appropriate for one set of pairwise comparisons")
 
     ragged.by = (is.character(fam.size) || adjust %in% c("mvt", setdiff(p.adjust.methods, "none")))   # flag that we need to do groups separately
     ragged.by = ragged.by | adaptive   # keep it ragged if we need adaptive adj
@@ -1161,9 +1179,9 @@ as.data.frame.emmGrid = function(x,
         by.rows = list(seq_along(DF))       # not ragged, we can do all as one by group
 
     if ((tail != 0) && (adjust %in% c("tukey", "scheffe", "dunnettx"))) # meth not approp for 1-sided
-        adjust = .chg.adjust(adjust, "sidak", "not appropriate for one-sided inferences")
+        adjust = .chg.adjust(adjust, "sidak", "it is not appropriate for one-sided inferences")
     if ((et != 3) && adjust == "tukey") # not pairwise
-        adjust = .chg.adjust(adjust, "sidak", "only appropriate for one set of pairwise comparisons")
+        adjust = .chg.adjust(adjust, "sidak", "\"tukey\" is only appropriate for one set of pairwise comparisons")
 
     # asymptotic results when df is NA
     DF[is.na(DF)] = Inf
