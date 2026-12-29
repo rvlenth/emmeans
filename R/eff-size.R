@@ -51,14 +51,15 @@
 #' @return an \code{\link[=emmGrid-class]{emmGrid}} object containing the effect sizes
 #'
 #' @section Computation:
-#' This function uses calls to \code{\link{regrid}} to put the estimated
-#' marginal means (EMMs) on the log scale. Then an extra element is added to
+#' This function first computes the contrasts specified by \code{method}
+#' (always on the linear-predictor scale, per the note below);
+#' then uses calls to \code{\link{regrid}} to put the estimated
+#' contrasts on the log scale. Then an extra element is added to
 #' this grid for the log of \code{sigma} and its standard error (where we assume
-#' that \code{sigma} is uncorrelated with the log EMMs). Then a call to
-#' \code{\link{contrast}} subtracts \code{log{sigma}} from each of the log EMMs,
+#' that \code{sigma} is uncorrelated with the log EMMs). Then another call to
+#' \code{\link{contrast}} subtracts \code{log{sigma}} from each of the log contrasts,
 #' yielding values of \code{log(EMM/sigma)}.
-#' Finally, the results are re-gridded back to the original scale and the
-#' desired contrasts are computed using \code{method}. In the log-scaling
+#' Finally, the results are re-gridded back to the original scale. In the log-scaling
 #' part, we actually rescale the absolute values and keep track of the signs.
 #'
 #' @note
@@ -129,6 +130,7 @@ eff_size = function(object, sigma, edf, method = "pairwise", ...) {
     SE.logsigma = sqrt(1 / (2 * edf))
 
     object = update(object, tran = NULL)
+    object = contrast(object, method = method)
     object = regrid(object, transform = "response")
 
     # put on absolute scale
@@ -155,7 +157,7 @@ eff_size = function(object, sigma, edf, method = "pairwise", ...) {
     con = regrid(con, transform = "response")
     object@bhat = con@bhat * sgn
     object@V = con@V
-    update(contrast(object, method, adjust = "none", ...),
+    update(contrast(object, method = "identity", adjust = "none", ...),
            estName = "effect.size", infer = c(TRUE, FALSE),
            initMesg = paste("sigma used for effect sizes:", signif (sigma, digits = 4)))
 }
