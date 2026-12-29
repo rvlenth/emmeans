@@ -58,7 +58,7 @@
 #' this grid for the log of \code{sigma} and its standard error (where we assume
 #' that \code{sigma} is uncorrelated with the log EMMs). Then another call to
 #' \code{\link{contrast}} subtracts \code{log{sigma}} from each of the log contrasts,
-#' yielding values of \code{log(EMM/sigma)}.
+#' yielding values of \code{log(contrast/sigma)}.
 #' Finally, the results are re-gridded back to the original scale. In the log-scaling
 #' part, we actually rescale the absolute values and keep track of the signs.
 #'
