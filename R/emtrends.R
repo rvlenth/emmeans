@@ -201,14 +201,14 @@ emtrends = function(object, specs, var, delta.var=.001*rng,
     ## multivariate levels, but also any new variables created in
     ## post-processing)
     
+    ## First, brute force to std. order
+    bigRG = bigRG[.std.order(bigRG@grid, bigRG@levels)]
+    
+    ## Now calculate the index 'var.subs' to make var vary the slowest
     gdim = nrow(bigRG@linfct) / length(delts)
     mdim = 1
     levnms = names(bigRG@levels)
     vi = which(levnms == var)
-    # for (v in levnms) ###(v in bigRG@roles$multresp)
-    #     if (which(levnms == v) > vi)
-    #         mdim = mdim * length(bigRG@levels[[v]])
-    ##  we don't need a loop...
     if(vi < length(levnms))
         mdim = do.call(prod, lapply(bigRG@levels[vi + seq_len(length(levnms) - vi)], length))
     arr = array(seq_len(nrow(bigRG@linfct)), c(gdim / mdim, length(delts), mdim))
