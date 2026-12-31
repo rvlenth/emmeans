@@ -196,16 +196,21 @@ emtrends = function(object, specs, var, delta.var=.001*rng,
     rgargs$data = data
     bigRG = do.call("ref_grid", rgargs)
 
-    ### create var.subs -- list of indexes for each value of delts
-    ## Since var was created as slowest-varying, only multivariate factors will vary slower
+    ## We need var to be the slowest-varying, so re-order the grid according to
+    ## any variables that come after var in the list of levels (primarily
+    ## multivariate levels, but also any new variables created in
+    ## post-processing)
+    
     gdim = nrow(bigRG@linfct) / length(delts)
     mdim = 1
-    # added code: only consider mult levels that come AFTER var (post-processing could affect sort order)
     levnms = names(bigRG@levels)
     vi = which(levnms == var)
-    for (v in bigRG@roles$multresp)
-        if (which(levnms == v) > vi)
-            mdim = mdim * length(bigRG@levels[[v]])
+    # for (v in levnms) ###(v in bigRG@roles$multresp)
+    #     if (which(levnms == v) > vi)
+    #         mdim = mdim * length(bigRG@levels[[v]])
+    ##  we don't need a loop...
+    if(vi < length(levnms))
+        mdim = do.call(prod, lapply(bigRG@levels[vi + seq_len(length(levnms) - vi)], length))
     arr = array(seq_len(nrow(bigRG@linfct)), c(gdim / mdim, length(delts), mdim))
     var.subs = lapply(seq_along(delts), function(i) as.numeric(arr[,i,]))
 
