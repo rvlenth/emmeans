@@ -85,14 +85,15 @@ The examples here illustrate a sobering message that effect sizes are often not 
 }
 \section{Computation}{
 
-This function uses calls to \code{\link{regrid}} to put the estimated
-marginal means (EMMs) on the log scale. Then an extra element is added to
+This function first computes the contrasts specified by \code{method}
+(always on the linear-predictor scale, per the note below);
+then uses calls to \code{\link{regrid}} to put the estimated
+contrasts on the log scale. Then an extra element is added to
 this grid for the log of \code{sigma} and its standard error (where we assume
-that \code{sigma} is uncorrelated with the log EMMs). Then a call to
-\code{\link{contrast}} subtracts \code{log{sigma}} from each of the log EMMs,
-yielding values of \code{log(EMM/sigma)}.
-Finally, the results are re-gridded back to the original scale and the
-desired contrasts are computed using \code{method}. In the log-scaling
+that \code{sigma} is uncorrelated with the log EMMs). Then another call to
+\code{\link{contrast}} subtracts \code{log{sigma}} from each of the log contrasts,
+yielding values of \code{log(contrast/sigma)}.
+Finally, the results are re-gridded back to the original scale. In the log-scaling
 part, we actually rescale the absolute values and keep track of the signs.
 }
 

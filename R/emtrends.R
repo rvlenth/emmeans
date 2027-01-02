@@ -197,17 +197,24 @@ emtrends = function(object, specs, var, delta.var=.001*rng,
     bigRG = do.call("ref_grid", rgargs)
 
     ### create var.subs -- list of indexes for each value of delts
-    ## Since var was created as slowest-varying, only multivariate factors will vary slower
     gdim = nrow(bigRG@linfct) / length(delts)
-    mdim = 1
-    # added code: only consider mult levels that come AFTER var (post-processing could affect sort order)
-    levnms = names(bigRG@levels)
-    vi = which(levnms == var)
-    for (v in bigRG@roles$multresp)
-        if (which(levnms == v) > vi)
-            mdim = mdim * length(bigRG@levels[[v]])
-    arr = array(seq_len(nrow(bigRG@linfct)), c(gdim / mdim, length(delts), mdim))
-    var.subs = lapply(seq_along(delts), function(i) as.numeric(arr[,i,]))
+    
+    # If 1st gdim rows of the grid have all factor levels, bigRG is already in the right order.
+    # else we will need to reorganize it
+    lvls = bigRG@levels
+    vi = which(names(lvls) == var)
+    reorg = FALSE
+    g = bigRG@grid[1:gdim, , drop = FALSE]
+    for(v in names(lvls[-vi]))
+        if (length(unique(g[[v]])) < length(lvls[[v]])) 
+            reorg = TRUE
+    if(reorg) {
+        idx = .find.by.rows(bigRG@grid, var) |> unlist()
+        bigRG = bigRG[idx]
+    }
+        
+    mat = matrix(seq_len(nrow(bigRG@linfct)), nrow = gdim)
+    var.subs = lapply(seq_along(delts), function(i) as.numeric(mat[ , i]))
 
     RG = orig.rg = bigRG[var.subs[[idx.base]]]  # the subset that corresponds to reference values
 
