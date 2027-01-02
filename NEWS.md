@@ -7,6 +7,8 @@ title: "NEWS for the emmeans package"
   * Tweaks to messages when user-specified P-value of CI adjustments are overridden
   * Corrections to a bug in `eff_size()` where the incorrect SE is sometimes
     produced (#599)
+  * Correction to a bug in `emtrends()` that sometimes produced wrong output
+    with post-processed reference grids (#600)
   
 
 ## emmeans 2.0.5
